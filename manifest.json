@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "layerpeek.overlay",
+  "name": "Layer Peek",
+  "version": "0.1.0",
+  "author": "layerpeek",
+  "description": "A reminder card showing what every key and thumb key does on each layer of a programmable keyboard",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "LayerPeek.qml"
+  }
+}
