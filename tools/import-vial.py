@@ -185,6 +185,12 @@ def legend(code, tap_dances=None):
         return None
     if code in ("XXXXXXX", "KC_NO", ""):
         return ""
+    # Vial's "Fn1 (Fn3)" and "Fn2 (Fn3)": momentary layer 1 or 2, and layer 3
+    # while both are held.
+    tri = re.fullmatch(r"FN_MO([12])3", code)
+    if tri:
+        n = int(tri.group(1))
+        return {"t": "L%d" % n, "l": n}
 
     m = re.fullmatch(r"(\w+?)\((.*)\)", code)
     if not m:
