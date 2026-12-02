@@ -51,11 +51,18 @@ Item {
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
-  // One hue per layer, readable on the theme's menu surface either way up.
+  // Layer colours come from the current theme: its accent for the first
+  // layer, then the theme's own palette. Generated hues only fill in when a
+  // theme defines no palette, or has fewer colours than there are layers.
+  property var themePalette: []
   readonly property var hues: [0.08, 0.53, 0.83, 0.36, 0.15, 0.66, 0.97, 0.45]
   function layerColor(layer) {
     if (layer <= 0) return root.foreground
-    return Qt.hsla(hues[(layer - 1) % hues.length], 0.75, root.background.hslLightness < 0.5 ? 0.7 : 0.36, 1)
+    if (layer === 1) return Commons.Color.accent
+    var accent = String(Commons.Color.accent).toLowerCase()
+    var colors = root.themePalette.filter(function(c) { return c !== accent })
+    if (layer - 2 < colors.length) return colors[layer - 2]
+    return Qt.hsla(hues[(layer - 2 - colors.length) % hues.length], 0.75, root.background.hslLightness < 0.5 ? 0.7 : 0.36, 1)
   }
 
   function focusedScreen() {
@@ -88,6 +95,8 @@ Item {
     if (!root.opened) {
       // A file that did not exist when the shell started is not watched.
       userFile.reload()
+      // The theme folder is swapped on a theme change, which a watch misses.
+      themeFile.reload()
       panel.screen = root.focusedScreen()
       root.opened = true
     }
@@ -106,6 +115,14 @@ Item {
   function toggle() {
     if (root.opened) root.dismiss()
     else root.open("{}")
+  }
+
+  FileView {
+    id: themeFile
+    path: Commons.Color.currentThemePath + "/colors.toml"
+    printErrors: false
+    onLoaded: root.themePalette = Model.palette(text())
+    onLoadFailed: root.themePalette = []
   }
 
   FileView {

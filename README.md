@@ -18,6 +18,10 @@ again, or click the card, to put it away.
 - Keys that switch layer are drawn in the colour of the layer they lead to.
 - Tap-hold keys show the tap on top and the hold underneath.
 
+Colours follow the current Omarchy theme: the card uses the theme's menu
+surface, layer 1 takes the theme accent, and the other layers take the theme's
+palette colours. Switch theme and the card matches the next time it opens.
+
 It ships with the stock keymap of a Cyboard Imprint (function row, 5-key
 bottom row) and reads any Vial keyboard's layout through the importer below.
 

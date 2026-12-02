@@ -91,3 +91,24 @@ function step(keymap, view, delta) {
   if (at < 0) at = 0
   return order[(at + delta + order.length) % order.length]
 }
+
+// Layer colours from an Omarchy theme's colors.toml, most distinct first.
+// Each slot takes the semantic key (Omarchy 4) or the terminal colour that
+// older themes use for it. Returns [] when the theme defines none of them.
+var PALETTE_KEYS = [["yellow", "color3"], ["cyan", "color6"], ["magenta", "color5"], ["green", "color2"],
+                    ["blue", "color4"], ["orange", "color11"], ["red", "color1"]]
+
+function palette(raw) {
+  var found = {}
+  var lines = String(raw || "").slice(0, 20000).split("\n")
+  for (var i = 0; i < lines.length; i++) {
+    var match = lines[i].match(/^\s*([A-Za-z0-9_-]+)\s*=\s*["']?(#[0-9A-Fa-f]{6})\b/)
+    if (match && !(match[1] in found)) found[match[1]] = match[2].toLowerCase()
+  }
+  var out = []
+  for (var k = 0; k < PALETTE_KEYS.length; k++) {
+    var value = found[PALETTE_KEYS[k][0]] || found[PALETTE_KEYS[k][1]]
+    if (value && value !== found.background && out.indexOf(value) < 0) out.push(value)
+  }
+  return out
+}
